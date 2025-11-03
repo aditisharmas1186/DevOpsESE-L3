@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pool-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pool-app
+  template:
+    metadata:
+      labels:
+        app: pool-app
+    spec:
+      containers:
+      - name: pool-app
+        image: k8s.gcr.io/echoserver:1.10
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
