@@ -1,0 +1,28 @@
+pipeline {
+  agent { docker { image 'python:3.11-slim' } }
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+    stage('Install') {
+      steps {
+        sh 'mkdir -p smartcalc_service/reports'
+        sh 'python -m pip install --upgrade pip'
+        sh 'python -m pip install -r smartcalc_service/requirements.txt'
+      }
+    }
+    stage('Test') {
+      steps {
+        sh 'python -m pytest smartcalc_service -q --junitxml=smartcalc_service/reports/results.xml'
+      }
+    }
+  }
+  post {
+    always {
+      junit 'smartcalc_service/reports/*.xml'
+      archiveArtifacts artifacts: 'smartcalc_service/reports/*.xml', allowEmptyArchive: true
+    }
+  }
+}
