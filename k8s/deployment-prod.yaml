@@ -1,0 +1,46 @@
+# This is the base definition for the 'main' branch deployment.
+# Jenkins will apply this file first, then update the image tag.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Unique name for the production deployment
+  name: student-dashboard-prod
+spec:
+  replicas: 2 # More replicas for production for better availability
+  selector:
+    matchLabels:
+      app: student-dashboard-prod
+  template:
+    metadata:
+      labels:
+        app: student-dashboard-prod
+    spec:
+      containers:
+      - name: student-dashboard
+        # IMPORTANT: This is also a placeholder.
+        # The Jenkins pipeline will update this to the correct image tag
+        # (e.g., ...:main-build-1) using the 'kubectl set image' command.
+        image: your-dockerhub-username/student-dashboard:placeholder
+        ports:
+        - containerPort: 5000
+        env:
+        # This environment variable tells the app to display "Production"
+        - name: ENVIRONMENT
+          value: "Production"
+---
+# This defines the service to expose the production deployment.
+apiVersion: v1
+kind: Service
+metadata:
+  # Unique name for the production service
+  name: student-dashboard-prod-svc
+spec:
+  selector:
+    # This connects the service to the pods from the deployment above
+    app: student-dashboard-prod
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5000
+  type: NodePort # Or LoadBalancer in a real cloud environment
