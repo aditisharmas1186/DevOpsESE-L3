@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        window.onload = function() {
+            // Set progress bar widths
+            document.querySelectorAll('.progress-fill').forEach(function(el) {
+                el.style.width = el.getAttribute('data-width') + '%';
+            });
+
+            // Set chart bar heights
+            document.querySelectorAll('.chart-bar').forEach(function(el) {
+                el.style.height = el.getAttribute('data-height') + '%';
+            });
+
+            // Initialize search functionality
+            document.getElementById('studentSearch').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                document.querySelectorAll('.student-card').forEach(function(card) {
+                    const studentName = card.querySelector('.student-name').textContent.toLowerCase();
+                    const studentCourse = card.querySelector('.student-course').textContent.toLowerCase();
+                    const shouldShow = studentName.includes(searchTerm) || studentCourse.includes(searchTerm);
+                    card.style.display = shouldShow ? 'block' : 'none';
+                });
+            });
+
+            // Initialize sorting
+            document.getElementById('sortSelect').addEventListener('change', function(e) {
+                const sortBy = e.target.value;
+                const container = document.querySelector('.students-grid');
+                const cards = Array.from(container.getElementsByClassName('student-card'));
+                
+                cards.sort((a, b) => {
+                    switch(sortBy) {
+                        case 'name':
+                            return a.querySelector('.student-name').textContent
+                                .localeCompare(b.querySelector('.student-name').textContent);
+                        case 'gpa':
+                            return b.getAttribute('data-gpa') - a.getAttribute('data-gpa');
+                        case 'grade':
+                            return a.querySelector('.student-grade').textContent
+                                .localeCompare(b.querySelector('.student-grade').textContent);
+                        default:
+                            return 0;
+                    }
+                });
+
+                cards.forEach(card => container.appendChild(card));
+            });
+        }
+
+        function toggleSkills(cardId) {
+            const skillsSection = document.getElementById('skills-' + cardId);
+            skillsSection.style.display = skillsSection.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+    <style>
+        :root {
+            --primary-color: #2196f3;
+            --secondary-color: #1976d2;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --test-color: #00bcd4;
+            --production-color: #4caf50;
+            --info-color: #00bcd4;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .environment-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .test .environment-badge {
+            background-color: var(--test-color);
+            color: white;
+        }
+
+        .production .environment-badge {
+            background-color: var(--production-color);
+            color: white;
+        }
+
+        .controls-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .search-box {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+            font-size: 1rem;
+        }
+
+        .sort-box {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0.5rem 0;
+        }
+
+        .chart-container {
+            height: 200px;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .chart-bar {
+            width: 40px;
+            height: 0;
+            background: var(--primary-color);
+            transition: height 0.3s ease;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .student-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .student-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .student-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .student-grade {
+            font-weight: bold;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .student-details {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin: 0.5rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--secondary-color);
+        }
+
+        .stats-small {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .status-on-leave {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .gpa-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .expand-button {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .skills-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            background: var(--info-color);
+            color: white;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin: 0.2rem;
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        h2 {
+            color: #333;
+            margin: 2rem 0 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Student Dashboard</h1>
+    </div>
+    
+    <div class="container {{ environment.lower() }}">
+        <div class="environment-badge">
+            <span class="status-indicator status-active"></span>
+            Environment: {{ environment }}
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <div class="stat-number">{{ stats.total_students }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Attendance</h3>
+                <div class="stat-number">{{ stats.avg_attendance }}%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Assignments</h3>
+                <div class="stat-number">{{ stats.total_assignments }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg. Completion Rate</h3>
+                <div class="stat-number">{{ stats.avg_completion }}%</div>
+            </div>
+        </div>
+
+        <!-- Performance Distribution Chart -->
+        <div class="chart-container">
+            {% for grade in ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C'] %}
+            {% set count = namespace(value=0) %}
+            {% for student in students if student.grade == grade %}
+            {% set count.value = count.value + 1 %}
+            {% endfor %}
+            <div class="chart-bar" data-height="{{ (count.value / students|length * 100)|round }}">
+                <div class="chart-label">{{ grade }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Search and Sort Controls -->
+        <div class="controls-section">
+            <input type="text" id="studentSearch" class="search-box" placeholder="Search by name or course...">
+            <select id="sortSelect" class="sort-box">
+                <option value="name">Sort by Name</option>
+                <option value="gpa">Sort by GPA</option>
+                <option value="grade">Sort by Grade</option>
+            </select>
+        </div>
+
+        <!-- Student Cards -->
+        <h2>Student Details</h2>
+        <div class="students-grid">
+            {% for student in students %}
+            <div class="student-card" data-gpa="{{ student.gpa }}">
+                <div class="student-header">
+                    <span class="student-name">{{ student.name }}</span>
+                    <span class="student-grade">{{ student.grade }}</span>
+                </div>
+                <div class="student-details">
+                    <p class="student-course">Course: {{ student.course }}</p>
+                    <div class="contact-info">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:{{ student.email }}">{{ student.email }}</a>
+                    </div>
+                    <p>
+                        <span class="gpa-badge">GPA: {{ student.gpa }}</span>
+                        <span class="status-badge status-{{ student.status|lower|replace(' ', '-') }}">
+                            {{ student.status }}
+                        </span>
+                    </p>
+                    
+                    <p>Attendance: {{ student.attendance }}%</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" data-width="{{ student.attendance }}"></div>
+                    </div>
+                    
+                    <div class="stats-small">
+                        <div class="stat-item">
+                            <i class="fas fa-tasks"></i>
+                            {{ student.assignments_completed }}/{{ student.assignments_total }} Tasks
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-project-diagram"></i>
+                            {{ student.projects_completed }} Projects
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-calendar-check"></i>
+                            Last Active: {{ student.last_active }}
+                        </div>
+                    </div>
+
+                    <button class="expand-button" onclick="toggleSkills('{{ student.id }}')">
+                        <i class="fas fa-chevron-down"></i> Show Skills
+                    </button>
+                    
+                    <div id="skills-{{ student.id }}" class="skills-section" style="display: none;">
+                        {% for skill in student.skills %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="timestamp">
+            Last updated: {{ datetime.now().strftime('%Y-%m-%d %H:%M:%S') }}
+        </div>
+    </div>
+</body>
+</html>
