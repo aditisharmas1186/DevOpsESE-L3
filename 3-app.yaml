@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookhub-api-deployment # The Backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: bookhub-api }
+  template:
+    metadata:
+      labels: { app: bookhub-api }
+    spec:
+      containers:
+        - name: bookhub-api
+          # --- THIS IS THE FIX ---
+          image: devteds/demo-bookstore-shopapi:latest
+          # ---------------------
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: bookhub-db-secret
+            - configMapRef:
+                name: bookhub-db-configmap
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookhub-api-svc # Internal name for the backend
+spec:
+  selector: { app: bookhub-api }
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookhub-ui-deployment # The Frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: bookhub-ui }
+  template:
+    metadata:
+      labels: { app: bookhub-ui }
+    spec:
+      containers:
+        - name: bookhub-ui
+          # --- THIS IS THE FIX ---
+          image: devteds/demo-bookstore-shopui:latest
+          # ---------------------
+          ports:
+            - containerPort: 4000
+          env:
+            - name: API_URL
+              value: "http://bookhub-api-svc"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookhub-ui-svc
+spec:
+  # --- FIX 1 ---
+  type: NodePort
+  selector: { app: bookhub-ui }
+  ports:
+    - port: 80
+      # --- FIX 2 ---
+      targetPort: 80 # This was the port 4000 error
+      nodePort: 30007

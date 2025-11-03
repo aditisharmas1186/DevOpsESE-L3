@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bookhub-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookhub-mysql-deployment # We can keep the name
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: bookhub-mysql }
+  template:
+    metadata:
+      labels: { app: bookhub-mysql }
+    spec:
+      containers:
+        - name: mysql
+          # --- THIS IS THE FIX ---
+          image: mariadb:latest
+          # ---------------------
+          ports:
+            - containerPort: 3306
+          envFrom:
+            # It uses the same MYSQL_... variables
+            - secretRef:
+                name: bookhub-db-secret
+            - configMapRef:
+                name: bookhub-db-configmap
+          volumeMounts:
+            - name: mysql-persistent-storage
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-persistent-storage
+          persistentVolumeClaim:
+            claimName: bookhub-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookhub-mysql-svc
+spec:
+  selector:
+    app: bookhub-mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
