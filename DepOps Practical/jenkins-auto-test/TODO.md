@@ -1,0 +1,5 @@
+- Rename app.py to smartcalc.py in smartcalc_service/
+- Update test_smartcalc.py to import from smartcalc
+- Update README.md to reflect smartcalc.py
+- Run local tests with pytest
+- Run Jenkins locally and verify pipeline output

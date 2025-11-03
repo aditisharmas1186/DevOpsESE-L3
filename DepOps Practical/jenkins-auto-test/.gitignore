@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+venv/
+jenkins_home/
+*.pyc
+*.pyo
+*.pyd
+env/
+build/
+dist/
