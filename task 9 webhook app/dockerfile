@@ -1,0 +1,14 @@
+# Dockerfile
+# Use a slim, stable Python image as our foundation
+FROM python:3.9-slim 
+# Set the directory where subsequent commands will run
+WORKDIR /app 
+# Copy the dependency file and install Flask
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+# Copy the actual application code (app.py)
+COPY app.py .
+# Tell the outside world that this container uses port 8080
+EXPOSE 8080
+# The command that runs the app when the container starts
+CMD ["python", "app.py"]

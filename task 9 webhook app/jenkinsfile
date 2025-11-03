@@ -1,0 +1,24 @@
+// Jenkinsfile
+pipeline {
+    // Defines the Docker image (agent) where the pipeline steps will run
+    agent {
+        // We use the Docker-in-Docker agent, which is designed to run Docker commands
+        docker { 
+            image 'docker:stable-dind' 
+            args '-v /var/run/docker.sock:/var/run/docker.sock' // Maps the Docker socket
+        }
+    }
+    
+    stages {
+        stage('Build & Run Docker Image') {
+            steps {
+                sh 'docker build -t my-hello-app:latest .'
+                sh 'docker stop hello-container || true'
+                sh 'docker rm hello-container || true'
+                // Note: We are using host port 8088 to avoid conflict with Jenkins on 8080
+                sh 'docker run -d -p 8088:8080 --name hello-container my-hello-app:latest'
+                sh 'docker ps -a' // Verification for screenshot
+            }
+        }
+    }
+}
